@@ -6,7 +6,7 @@ plan=json.loads(Path("tools/upstream_updates.json").read_text())
 allowed=("actors.cc","effects.cc","effects.h","exult.cc","gamedat.cc","gamewin.cc","gamewin.h",
  "scene_layer.h","schedule.cc","shapeid.cc","files/msgfile.cc","gamemap.cc",
  "gumps/","imagewin/","shapes/","usecode/")
-blocked=("data/","audio/","mapedit/","tools/","docs/",".github/")
+blocked=("data/","audio/","mapedit/","tools/","docs/",".github/","imagewin/tests/","imagewin/Makefile.am")
 for entry in plan["commits"]:
  sha=entry["sha"]
  files=subprocess.check_output(["git","diff-tree","--no-commit-id","--name-only","-r",sha],cwd=root,text=True).splitlines()
