@@ -18,3 +18,35 @@ for entry in plan["commits"]:
  print(sha[:12],entry["title"],", ".join(paths))
 for path in ("audio/Audio.cc","data/bg/defaultkeys.txt","data/si/defaultkeys.txt","cheat.cc"):
  subprocess.run(["git","diff","--exit-code","--",path],cwd=root,check=True)
+
+
+# Port the SI Fixes #1015 wrapper around the existing functions. The installed
+# Usecode still supplies their original behavior and localized dialogue.
+path = root / "usecode/ucinternal.cc"
+source = path.read_text()
+anchor = "int depth;\n\tint oldstack;\n\tint chain;"
+prisoner_fix = """// Keep the original functions and their translated text intact.
+	if (Game::get_game_type() == SERPENT_ISLE) {
+		constexpr int prisoner_freed = 812; // Same reserved flag as upstream SI Fixes.
+		if (funcid == 0x8bb && eventid == egg_proximity && get_global_flag_bool(prisoner_freed)) {
+			return false;
+		}
+		if (funcid == 0x91d) {
+			if (auto* avatar = gwin->get_main_actor()) {
+				Game_object_vector prisoners;
+				avatar->find_nearby(prisoners, 528, 40, 8);
+				for (const auto* prisoner : prisoners) {
+					const auto pos = prisoner->get_tile();
+					if (pos.tx >= 0x432 && pos.tx <= 0x439 && pos.ty >= 0x3e4 && pos.ty <= 0x3eb && pos.tz == 0) {
+						set_global_flag(prisoner_freed, true);
+						break;
+					}
+				}
+			}
+		}
+	}
+
+	"""
+if source.count(anchor) != 1:
+    raise RuntimeError("Missing unique Usecode call hook")
+path.write_text(source.replace(anchor, prisoner_fix + anchor))

@@ -34,6 +34,7 @@ struct Gump_list {
 struct Gump_manager {
     Gump* kbd_focus = nullptr;
     Gump_list* open_gumps = nullptr;
+    unsigned chain_changes = 0;
     int non_persistent_count = 0;
     bool dont_pause_game = false;
     void set_kbd_focus(Gump* p) { kbd_focus = p; }
