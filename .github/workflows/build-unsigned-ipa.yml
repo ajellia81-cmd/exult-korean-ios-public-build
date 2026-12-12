@@ -54,6 +54,10 @@ jobs:
           git -C upstream fetch --depth 1 origin 717ef59d14a5c7e43418d0f669a4caa5c8ab27a3
           git -C upstream checkout --detach FETCH_HEAD
           git -C upstream rev-parse HEAD
+          git -C upstream fetch --depth 300 origin 36a930a737fefc5de29d2ea1e89200fb1123fdb9
+
+      - name: Apply selected upstream runtime fixes and GPU scalers
+        run: python3 tools/apply_upstream_updates.py
 
       - name: Apply Korean renderer patch
         working-directory: upstream

@@ -1,0 +1,173 @@
+{
+  "base": "717ef59d14a5c7e43418d0f669a4caa5c8ab27a3",
+  "source_head": "36a930a737fefc5de29d2ea1e89200fb1123fdb9",
+  "commits": [
+    {
+      "sha": "d11afced5ae80348e8987cf62c515e388d0788e1",
+      "title": "Fix use-after-free when a usecode value is assigned its own element"
+    },
+    {
+      "sha": "68dd3c6d8b2f37b85a3517a7db7d275410f83ece",
+      "title": "Drop surplus usecode call arguments instead of writing past the locals"
+    },
+    {
+      "sha": "f39dfad64c9af7299f2ec2390b777c1bb574c5bd",
+      "title": "Fix Eat and Farmer schedules using themselves after street maintenance deletes them"
+    },
+    {
+      "sha": "c280e76db3333e2d86a74495acc2ab28d3374f36",
+      "title": "Only the party and the Avatar drop items displaced by readying a weapon."
+    },
+    {
+      "sha": "e983406d81ed826822453fdb0e5854647e167a32",
+      "title": "Keep the usecode frame when call_usecode() is nested"
+    },
+    {
+      "sha": "8eb47c9ad9fd8ac1df9436c19ce0aab9a71df1a5",
+      "title": "Leave the conversation alone when call_usecode() is nested"
+    },
+    {
+      "sha": "135409e5a23040abba3789cf245d6bdc6d8c24a5",
+      "title": "Fix reading before the start of a text message file's blank lines"
+    },
+    {
+      "sha": "ff08a65001e4aab7e155e5f6df4821bcadf9bc7b",
+      "title": "Stop walking gumps when a widget's usecode closed one"
+    },
+    {
+      "sha": "b4ccb11c29cc2feb65464e541abf78488c5675f7",
+      "title": "Check a saved game's preview block before the load menu uses it"
+    },
+    {
+      "sha": "207c8929f1c82d7e20a52d8b825389b40aab5667",
+      "title": "Load a damaged RLE frame as blank instead of reading past its data"
+    },
+    {
+      "sha": "a0eb6f218643fd22e5eb524bf1f88c0077da27ff",
+      "title": "clear g_shortcutBar after the game window deletes its gumps"
+    },
+    {
+      "sha": "e61613773b30a8a215a2bcc6b60e307af40f702d",
+      "title": "Stop a damaged usecode script from hanging or crashing the game"
+    },
+    {
+      "sha": "92f16692de4f404c4e1bdf3ab499928fcf9e88a2",
+      "title": "Don't call into the game window from ~Scene_layer once it is gone"
+    },
+    {
+      "sha": "14df0e2c337b8ef3774c1e85c7c795a12683c8b4",
+      "title": "Add ScaleFX scaler to video and UI settings"
+    },
+    {
+      "sha": "0af2daf587cc30cfba17985d96daf00eb61e2750",
+      "title": "Add native 4x and 6x ScaleFX scaling and reuse CPU analysis buffers"
+    },
+    {
+      "sha": "30599b4d7df4d1230911fce6b3fc9ad3f4a893e7",
+      "title": "Accelerate ScaleFX with optional SDL 3.4 Vulkan pipeline"
+    },
+    {
+      "sha": "c04f5dfd389c142d01130dc6b62556444848c1db",
+      "title": "Accelerate transparent ScaleFX UI and consensus matting on GPU"
+    },
+    {
+      "sha": "9fb698da95382c1852f1922870d229772de1acaf",
+      "title": "Keep GPU scalers enabled across intro scene transitions"
+    },
+    {
+      "sha": "c7208afc3c1d1b515bb5ebcda91fb1e20eba1dcd",
+      "title": "Accelerate demanding scalers across SDL GPU backends"
+    },
+    {
+      "sha": "0983b0507b0588e0581ac9861812da6f8d7562f3",
+      "title": "Capitalize GPU fill scaler labels"
+    },
+    {
+      "sha": "0c2322a74b402d923d802541ae157368a5e254e8",
+      "title": "Fix OmniOS compiler setup and macOS Metal validation flag"
+    },
+    {
+      "sha": "084a4a44505e30d46c961aeb4e8b6bf81631beb0",
+      "title": "Report ScaleFX intermediate precision failures in native CI"
+    },
+    {
+      "sha": "aa36defac38ad645017dc4e926b8e883dbb28d1f",
+      "title": "Support mobile GPU limits and validate remaining platform builds"
+    },
+    {
+      "sha": "38f4e6ce9f6d26f9e6fd5346e6f3234d1767a503",
+      "title": "Avoid C++ operator keyword in generated Metal shaders"
+    },
+    {
+      "sha": "f511f768b771f1006ebfb947c6d7ebb77f6f5a4c",
+      "title": "Use Metal-safe helper names and native-aligned GPU uploads"
+    },
+    {
+      "sha": "2780a5674bb80abd93d2026ef8164cba7df1c5ee",
+      "title": "Expose scaler conformance failures in CI annotations"
+    },
+    {
+      "sha": "7506752b8c51c5eb2156f397e7411837488e27bb",
+      "title": "Fix MSVC scaler tests SDL dependency root"
+    },
+    {
+      "sha": "5cf6cedb00cec196229548f1d6506455cef68f0a",
+      "title": "Match fullscreen shader signatures for Direct3D pipelines"
+    },
+    {
+      "sha": "1f5e18bb62ea3bfd85e1ad0e17ded41ce1bad8fd",
+      "title": "Trace ScaleFX input integrity and failing Windows update cases"
+    },
+    {
+      "sha": "e6af59cdbe5622520c0ccac6a0b94b15825a6a59",
+      "title": "Rebuild Direct3D scaler analysis textures during dirty updates"
+    },
+    {
+      "sha": "7d3d2a3321faab318dc1128f936280678b53caa3",
+      "title": "Resolve Direct3D scaler damage through GPU texture copies"
+    },
+    {
+      "sha": "6cd08bddc8b1722b5e5a0d84af106ea3da7afc93",
+      "title": "Use exact float transport for cross-platform GPU scaler patterns"
+    },
+    {
+      "sha": "1af8307b8ceb20dfdbcec959acf30707757bd744",
+      "title": "Cache unchanged ScaleFX scenes and limit full repaint damage"
+    },
+    {
+      "sha": "5bfed1b5d2747614f0b402e6fcb91609287c98aa",
+      "title": "Select scaler shaders from the active SDL GPU device formats"
+    },
+    {
+      "sha": "0eea89bb52856dae3bebd96f69876ada05bdd9d7",
+      "title": "Select available GIMP development package for Linux CI"
+    },
+    {
+      "sha": "a452a21d31082046639c0be2747024982ee4c051",
+      "title": "Fix GPU scaler uploads and shader bindings on Metal"
+    },
+    {
+      "sha": "3cd072c5f70b4e90dc71e5c9a677fdb32d2122da",
+      "title": "Preserve nearest filtering for Point UI with GPU fill"
+    },
+    {
+      "sha": "e895a9517d8de951def3af570a9781d8ec1ad7c3",
+      "title": "Save the active weather in savegames (#1038)"
+    },
+    {
+      "sha": "f412c681292db29d8687e2b6331d1433a0d9d2ed",
+      "title": "Don't stack restored weather when its egg hatches again on load (#1038)"
+    },
+    {
+      "sha": "fd08cc8042a0e301fe9e525ea648d4c4520a70cf",
+      "title": "Don't put the weather in initgame.dat from Save map (#1038)"
+    }
+  ],
+  "excluded": [
+    "audio changes",
+    "input hotkeys",
+    "developer tools",
+    "upstream CI",
+    "documentation"
+  ]
+}
