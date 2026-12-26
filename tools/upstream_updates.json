@@ -1,6 +1,6 @@
 {
   "base": "717ef59d14a5c7e43418d0f669a4caa5c8ab27a3",
-  "source_head": "36a930a737fefc5de29d2ea1e89200fb1123fdb9",
+  "source_head": "7b2f844bf39541671783648ffef546880a82e69a",
   "commits": [
     {
       "sha": "d11afced5ae80348e8987cf62c515e388d0788e1",
@@ -161,6 +161,22 @@
     {
       "sha": "fd08cc8042a0e301fe9e525ea648d4c4520a70cf",
       "title": "Don't put the weather in initgame.dat from Save map (#1038)"
+    },
+    {
+      "sha": "fe0a38b6d05ab28d29caea0ebaf331df65808a0c",
+      "title": "Fix notebook/XML special characters without changing the font assets"
+    },
+    {
+      "sha": "0e07633e23cc3e4f2e61a48247c629d11a058dc7",
+      "title": "Fix freed NPCs left in the nearby list"
+    },
+    {
+      "sha": "7efd2d1be1a650d35b7fb7a201ac97a4e591f370",
+      "title": "Keep script object copies valid after deletion"
+    },
+    {
+      "sha": "7b2f844bf39541671783648ffef546880a82e69a",
+      "title": "Initialize text effect positions before use"
     }
   ],
   "excluded": [

@@ -54,7 +54,8 @@ jobs:
           git -C upstream fetch --depth 1 origin 717ef59d14a5c7e43418d0f669a4caa5c8ab27a3
           git -C upstream checkout --detach FETCH_HEAD
           git -C upstream rev-parse HEAD
-          git -C upstream fetch --depth 300 origin 36a930a737fefc5de29d2ea1e89200fb1123fdb9
+          upstream_head="$(python3 -c 'import json; print(json.load(open("tools/upstream_updates.json"))["source_head"])')"
+          git -C upstream fetch --depth 300 origin "$upstream_head"
 
       - name: Apply selected upstream runtime fixes and GPU scalers
         run: python3 tools/apply_upstream_updates.py
@@ -140,8 +141,42 @@ jobs:
           name: release-package-audit
           path: release-package-audit.json
 
+      - name: Encrypt IPA for private delivery
+        if: github.ref == 'refs/heads/main'
+        run: |
+          cat > ipa-delivery-cert.pem <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIEITCCAomgAwIBAgIUPR7CN4aT5ZNogphF4F+jLpGJeqswDQYJKoZIhvcNAQEL
+          BQAwIDEeMBwGA1UEAwwVRXh1bHQtaU9TLURlY2VtYmVyLTI2MB4XDTI2MTIyNjA0
+          MTI0M1oXDTI3MTIyNjA0MTI0M1owIDEeMBwGA1UEAwwVRXh1bHQtaU9TLURlY2Vt
+          YmVyLTI2MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAlHINJd0bxEhQ
+          mZ+FGXbqGr/JQYRuaUxFA+NQfwFasWOi1wkNRknxd7xwgBFPvFdU25oqHCTXCFPp
+          TNnSlNg7beaqWBssFrPMYD97UkDnETRHTd6zgXXXwzNOdl8LOiKGIyWVDQWAcDca
+          q8mRW/jsHgiI1lkgIVCgk6aXWU8w5NRj8Ny1fw5tVZb3Yiz2VT/zcNo2Rj0jCEwW
+          L+usUhf6Jn30Z0p4Ip6Kz/G/G8NiZw92wqo42hUGX3i3FXi3RuR52JOD2vl+qNGk
+          5MZlg3c0dEjlCvAgoacaZUvx8vwQAp4hfCaXrzoTX8XjSm/BGuxmoM8qI6UdExo+
+          qKm+imCryIcWHnhoq5nSAPU0QqdRv3wtsUHfBaRzKRlNNFc7h9DdXGcFgvP1Ibcg
+          URLiByVo0SZZSSZpa73Kys+Ou7MGnoQfQnRc4nNsBux6ZpnxFBHD4xZocR9DO9kh
+          0OlK5FTHO/7fzwmBHGQXNEqykTw+1n2SRHk0Yi9UTondwi0lZIdTAgMBAAGjUzBR
+          MB0GA1UdDgQWBBSfk77CLn+a/bUQLxSLhA+xYk8K2zAfBgNVHSMEGDAWgBSfk77C
+          Ln+a/bUQLxSLhA+xYk8K2zAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUA
+          A4IBgQA0c9iZfxsYx6x7UxOQc4mGZ/6ZSRdtyZsoGb2dI59mf8nZh83dXa3GOup/
+          X9EvR0kJJcbSwXw/j5+f/kw1HyiKnw7es3rjlOEXWBz052F/2fysXz+M1sf40l3v
+          TtpcogQXKYVGdFegnhdOs1IJMbEPbYaQQfGqB39VNgLoAJF66z5+msJAMYRpGrJD
+          /NulXQv++UIeNc1G5/I7Qqs+rEo6UUZuVd8hZU5XjcmECnpQ36Dhlkg+P2weiFO3
+          /brKGW28JMVtEus5htAZFlJ7xeUlVD5+3UEIe4UHLK4Ir/VIu5JeEWz2nPFH7kKx
+          uq9RuOH1E9/+IpnksNbdDN/NRU57KARV6yc/w8pVz93kzD1WXmc77Zah1a7LlJZW
+          /+FeQLduycI4b/guh6i6hRYTOGuIDayIrzOCwl/pvPODKyPjUZIgTUys5ltRA50F
+          UFS9p3/xi3TAoO8W+es5w8ySGEvGrEC+juZLJlrH0uS/hcVSKdui6yolliGXUOWS
+          nVIrg7c=
+          -----END CERTIFICATE-----
+          CERT
+          "$(brew --prefix openssl@3)/bin/openssl" cms -encrypt -binary -aes-256-gcm \
+            -in Exult-korean-release-unsigned.ipa -outform DER \
+            -out Exult-korean-release-unsigned.ipa.cms ipa-delivery-cert.pem
+
       - uses: actions/upload-artifact@v4
         if: github.ref == 'refs/heads/main'
         with:
-          name: Exult-korean-release-unsigned
-          path: Exult-korean-release-unsigned.ipa
+          name: Exult-korean-release-unsigned-encrypted
+          path: Exult-korean-release-unsigned.ipa.cms

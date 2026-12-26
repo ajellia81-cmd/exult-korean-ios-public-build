@@ -4,7 +4,7 @@ from pathlib import Path
 root=Path("upstream")
 plan=json.loads(Path("tools/upstream_updates.json").read_text())
 allowed=("actors.cc","effects.cc","effects.h","exult.cc","gamedat.cc","gamewin.cc","gamewin.h",
- "scene_layer.h","schedule.cc","shapeid.cc","files/msgfile.cc","gamemap.cc",
+ "scene_layer.h","npcnear.cc","npcnear.h","conf/XMLEntity.cc","schedule.cc","shapeid.cc","files/msgfile.cc","gamemap.cc",
  "gumps/","imagewin/","shapes/","usecode/")
 blocked=("data/","audio/","mapedit/","tools/","docs/",".github/","imagewin/tests/","imagewin/Makefile.am")
 for entry in plan["commits"]:
@@ -19,6 +19,33 @@ for entry in plan["commits"]:
 for path in ("audio/Audio.cc","data/bg/defaultkeys.txt","data/si/defaultkeys.txt","cheat.cc"):
  subprocess.run(["git","diff","--exit-code","--",path],cwd=root,check=True)
 
+# Korean notes already use legacy font bytes. The upstream reverse map is
+# single-byte and must not reinterpret either half of a Korean glyph.
+notebook = root / "gumps/Notebook_gump.cc"
+source = notebook.read_text()
+for old, new in (
+    ('#include "fnames.h"', '#include "fnames.h"\n#include "font.h"'),
+    ('\tfor (const char ch : text) {\n\t\tutf8.append(buf, translate_font_hex_to_utf8(static_cast<unsigned char>(ch), buf));\n\t}',
+     """\tif (legacy_korean_font_available()) {
+\t\tutf8 = text;
+\t} else {
+\t\tfor (const char ch : text) {
+\t\t\tif (ch == '\\n' || ch == '\\r') {
+\t\t\t\tutf8 += ch;
+\t\t\t} else {
+\t\t\t\tutf8.append(buf, translate_font_hex_to_utf8(static_cast<unsigned char>(ch), buf));
+\t\t\t}
+\t\t}
+\t}"""),
+    ('translate_usecode_text(text);',
+     'if (!legacy_korean_font_available()) {\n\t\t\t\t\ttranslate_usecode_text(text);\n\t\t\t\t}'),
+    ('get_font_map_use_special_chars());',
+     '!legacy_korean_font_available() && get_font_map_use_special_chars());'),
+):
+    if old not in source:
+        raise RuntimeError("Missing upstream notebook encoding hook: " + old)
+    source = source.replace(old, new)
+notebook.write_text(source)
 
 # Port the SI Fixes #1015 wrapper around the existing functions. The installed
 # Usecode still supplies their original behavior and localized dialogue.
