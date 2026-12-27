@@ -115,16 +115,42 @@ jobs:
           git -C upstream rev-parse HEAD
           find upstream -name .git -type d -print
 
-      - name: Build unsigned app bundle
+      - name: Build unsigned iPhoneOS app using verified host resources
         if: github.ref == 'refs/heads/main'
         working-directory: upstream
-        run: >-
-          xcodebuild build -scheme Exult -configuration Release -sdk iphoneos
-          -project ios/Exult.xcodeproj -derivedDataPath "$GITHUB_WORKSPACE/build"
-          GCC_GENERATE_DEBUGGING_SYMBOLS=NO GCC_OPTIMIZATION_LEVEL=s
-          DEAD_CODE_STRIPPING=YES ENABLE_TESTABILITY=NO MTL_ENABLE_DEBUG_INFO=NO
-          CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO
-          CODE_SIGN_ENTITLEMENTS="" CODE_SIGNING_ALLOWED=NO
+        run: |
+          python3 - <<'PYTHON'
+          import re
+          from pathlib import Path
+
+          project = Path("ios/Exult.xcodeproj/project.pbxproj")
+          source = project.read_text()
+          dependency = re.search(
+              r'^\t\t([A-F0-9]{24}) /\* PBXTargetDependency \*/ = \{\n'
+              r'\t\t\tisa = PBXTargetDependency;\n'
+              r'\t\t\ttarget = [A-F0-9]{24} /\* expack \*/;',
+              source, re.M,
+          )
+          if dependency is None:
+              raise RuntimeError("Could not identify the expack target dependency")
+          edge = f"\t\t\t\t{dependency[1]} /* PBXTargetDependency */,\n"
+          if source.count(edge) != 1:
+              raise RuntimeError("Expected exactly one expack dependency edge")
+          project.write_text(source.replace(edge, "", 1))
+          PYTHON
+          shasum -a 256 data/{exult,exult_bg,exult_si}_flx.h ios/data/*.flx > "$RUNNER_TEMP/exult-resources.sha256"
+          xcodebuild build -scheme Exult -configuration Release -sdk iphoneos \
+            -project ios/Exult.xcodeproj ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            -derivedDataPath "$GITHUB_WORKSPACE/build" \
+            GCC_GENERATE_DEBUGGING_SYMBOLS=NO GCC_OPTIMIZATION_LEVEL=s \
+            DEAD_CODE_STRIPPING=YES ENABLE_TESTABILITY=NO MTL_ENABLE_DEBUG_INFO=NO \
+            CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_ENTITLEMENTS="" CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/exult-iphoneos.log"
+          if grep -q "Target 'expack'" "$RUNNER_TEMP/exult-iphoneos.log"; then
+            echo "::error::The iPhoneOS build still includes the host resource tool"
+            exit 1
+          fi
+          shasum -a 256 -c "$RUNNER_TEMP/exult-resources.sha256"
 
       - name: Package and audit compact production IPA
         if: github.ref == 'refs/heads/main'
