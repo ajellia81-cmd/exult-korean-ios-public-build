@@ -111,5 +111,20 @@ for a,b in reversed([(m.start(),s.index("\n\t\t\tname = Release;",m.start())) fo
    seen.add(key)
   lines.append(line)
  s=s[:a]+"".join(lines)+s[b:]
+# The iOS target depends on expack, which executes on the build host.
+# Scope architectures by SDK so command-line settings cannot make expack
+# an iPhoneOS binary on an Intel runner.
+for sdk, settings in (
+    ("macosx", '"ARCHS[sdk=macosx*]" = "$(NATIVE_ARCH_ACTUAL)";'),
+    ("iphoneos", '"ARCHS[sdk=iphoneos*]" = arm64;'),
+):
+    anchor = f"SDKROOT = {sdk};"
+    assert s.count(anchor) == 2, f"Unexpected {sdk} build configurations"
+    s = s.replace(anchor, f"{anchor}\n\t\t\t\t{settings}")
+
+# Stop at the resource generator if any invocation fails.
+anchor = 'shellScript = "$TARGET_BUILD_DIR/expack'
+assert s.count(anchor) == 1
+s = s.replace(anchor, 'shellScript = "set -e\\n$TARGET_BUILD_DIR/expack')
 p.write_text(s)
 print("PASS: production audio/keyboard preserved; temporary probes, log redirection and config backup removed")

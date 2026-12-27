@@ -88,17 +88,26 @@ jobs:
             korean-audit.json
             previous-ipa-inventory.json
 
-      - name: Fetch pinned iOS dependencies
+      - name: Fetch pinned iOS dependencies and build with native resource tools
         if: github.ref == 'refs/heads/main'
         working-directory: upstream
         run: >-
           xcodebuild build -scheme git_clone_release_dependencies
-          -project ios/Exult.xcodeproj -configuration Release ARCHS=arm64 ONLY_ACTIVE_ARCH=NO
+          -project ios/Exult.xcodeproj -configuration Release
           -derivedDataPath "$GITHUB_WORKSPACE/build"
           GCC_GENERATE_DEBUGGING_SYMBOLS=NO GCC_OPTIMIZATION_LEVEL=s
           DEAD_CODE_STRIPPING=YES ENABLE_TESTABILITY=NO MTL_ENABLE_DEBUG_INFO=NO
           CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO
           CODE_SIGN_ENTITLEMENTS="" CODE_SIGNING_ALLOWED=NO
+
+      - name: Verify Intel resource tool and its generated outputs
+        if: github.ref == 'refs/heads/main'
+        run: |
+          test "$(xcrun lipo -archs "$GITHUB_WORKSPACE/build/Build/Products/Release/expack")" = x86_64
+          for name in exult exult_bg exult_si; do
+            test -s "upstream/data/${name}_flx.h"
+            test -s "upstream/ios/data/${name}.flx"
+          done
 
       - name: Record dependency revisions
         if: github.ref == 'refs/heads/main'
@@ -111,7 +120,7 @@ jobs:
         working-directory: upstream
         run: >-
           xcodebuild build -scheme Exult -configuration Release -sdk iphoneos
-          -project ios/Exult.xcodeproj ARCHS=arm64 ONLY_ACTIVE_ARCH=NO -derivedDataPath "$GITHUB_WORKSPACE/build"
+          -project ios/Exult.xcodeproj -derivedDataPath "$GITHUB_WORKSPACE/build"
           GCC_GENERATE_DEBUGGING_SYMBOLS=NO GCC_OPTIMIZATION_LEVEL=s
           DEAD_CODE_STRIPPING=YES ENABLE_TESTABILITY=NO MTL_ENABLE_DEBUG_INFO=NO
           CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO
