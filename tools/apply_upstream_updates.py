@@ -3,7 +3,7 @@ import json,subprocess
 from pathlib import Path
 root=Path("upstream")
 plan=json.loads(Path("tools/upstream_updates.json").read_text())
-allowed=("actors.cc","effects.cc","effects.h","exult.cc","gamedat.cc","gamewin.cc","gamewin.h",
+allowed=("actors.cc","actorio.cc","actor_save_limits.h","effects.cc","effects.h","exult.cc","gamedat.cc","gamewin.cc","gamewin.h",
  "scene_layer.h","npcnear.cc","npcnear.h","conf/XMLEntity.cc","schedule.cc","shapeid.cc","files/msgfile.cc","gamemap.cc",
  "gumps/","imagewin/","shapes/","usecode/")
 blocked=("data/","audio/","mapedit/","tools/","docs/",".github/","imagewin/tests/","imagewin/Makefile.am")
@@ -18,6 +18,26 @@ for entry in plan["commits"]:
  print(sha[:12],entry["title"],", ".join(paths))
 for path in ("audio/Audio.cc","data/bg/defaultkeys.txt","data/si/defaultkeys.txt","cheat.cc"):
  subprocess.run(["git","diff","--exit-code","--",path],cwd=root,check=True)
+
+# Read optional save data only after both bytes have arrived. Read2(stream)
+# assumes a complete read, so it cannot safely probe a legacy save's EOF.
+usecode = root / "usecode/ucinternal.cc"
+source = usecode.read_text()
+old = """\tconst int dead_cnt = little_endian::Read2(in);
+\tfor (int d = 0; d < dead_cnt && in.good(); d++) {
+\t\tActor* npc = gwin->get_npc(little_endian::Read2(in));"""
+new = """\tunsigned char field[2];
+\tif (!in.read(reinterpret_cast<char*>(field), sizeof(field))) {
+\t\treturn;
+\t}
+\tconst int dead_cnt = little_endian::Read2(field + 0);
+\tfor (int d = 0; d < dead_cnt && in.read(reinterpret_cast<char*>(field), sizeof(field)); d++) {
+\t\tconst int npc_id = little_endian::Read2(field + 0);
+\t\tActor* npc = npc_id > 0 ? gwin->get_npc(npc_id) : nullptr;"""
+if source.count(old) != 1:
+    raise RuntimeError("Missing upstream dead-party save reader")
+usecode.write_text(source.replace(old, new))
+
 
 # Korean notes already use legacy font bytes. The upstream reverse map is
 # single-byte and must not reinterpret either half of a Korean glyph.

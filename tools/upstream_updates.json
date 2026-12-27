@@ -1,6 +1,6 @@
 {
   "base": "717ef59d14a5c7e43418d0f669a4caa5c8ab27a3",
-  "source_head": "7b2f844bf39541671783648ffef546880a82e69a",
+  "source_head": "858e98842ef6f5aaf5aacb9b3c0005f41fc21fb7",
   "commits": [
     {
       "sha": "d11afced5ae80348e8987cf62c515e388d0788e1",
@@ -177,6 +177,14 @@
     {
       "sha": "7b2f844bf39541671783648ffef546880a82e69a",
       "title": "Initialize text effect positions before use"
+    },
+    {
+      "sha": "b4fd1e0e06046ed9fba7b5fbbbe3c8b8ecbd550a",
+      "title": "Clamp saved stats to their npc.dat fields"
+    },
+    {
+      "sha": "858e98842ef6f5aaf5aacb9b3c0005f41fc21fb7",
+      "title": "Preserve dead party members across save and load"
     }
   ],
   "excluded": [

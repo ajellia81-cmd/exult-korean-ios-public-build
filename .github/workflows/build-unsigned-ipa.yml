@@ -14,27 +14,14 @@ permissions:
 
 concurrency:
   group: unsigned-ipa-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
-    runs-on: ${{ github.ref == 'refs/heads/main' && 'macos-15' || 'ubuntu-latest' }}
+    runs-on: ${{ github.ref == 'refs/heads/main' && 'macos-15-intel' || 'ubuntu-latest' }}
     env:
       DEVELOPER_DIR: ${{ github.ref == 'refs/heads/main' && '/Applications/Xcode_26.3.app/Contents/Developer' || '' }}
     steps:
-      - name: Cancel superseded builds
-        if: github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          gh api "repos/$GH_REPO/actions/workflows/build-unsigned-ipa.yml/runs?per_page=100" --jq '.workflow_runs[] | select(.status != "completed") | .id' |
-          while read -r previous_run; do
-            if [ "$previous_run" != "$GITHUB_RUN_ID" ]; then
-              gh api --method POST "repos/$GH_REPO/actions/runs/$previous_run/cancel"
-            fi
-          done
-
       - uses: actions/checkout@v6
 
       - name: Verify selected Apple toolchain
@@ -43,6 +30,7 @@ jobs:
           xcodebuild -downloadComponent MetalToolchain
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
+          test "$(uname -m)" = x86_64
 
       - name: Load audited release baseline
         run: cp tools/release_baseline.json previous-ipa-inventory.json
@@ -105,7 +93,7 @@ jobs:
         working-directory: upstream
         run: >-
           xcodebuild build -scheme git_clone_release_dependencies
-          -project ios/Exult.xcodeproj -configuration Release
+          -project ios/Exult.xcodeproj -configuration Release ARCHS=arm64 ONLY_ACTIVE_ARCH=NO
           -derivedDataPath "$GITHUB_WORKSPACE/build"
           GCC_GENERATE_DEBUGGING_SYMBOLS=NO GCC_OPTIMIZATION_LEVEL=s
           DEAD_CODE_STRIPPING=YES ENABLE_TESTABILITY=NO MTL_ENABLE_DEBUG_INFO=NO
@@ -123,7 +111,7 @@ jobs:
         working-directory: upstream
         run: >-
           xcodebuild build -scheme Exult -configuration Release -sdk iphoneos
-          -project ios/Exult.xcodeproj -derivedDataPath "$GITHUB_WORKSPACE/build"
+          -project ios/Exult.xcodeproj ARCHS=arm64 ONLY_ACTIVE_ARCH=NO -derivedDataPath "$GITHUB_WORKSPACE/build"
           GCC_GENERATE_DEBUGGING_SYMBOLS=NO GCC_OPTIMIZATION_LEVEL=s
           DEAD_CODE_STRIPPING=YES ENABLE_TESTABILITY=NO MTL_ENABLE_DEBUG_INFO=NO
           CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO
@@ -146,29 +134,29 @@ jobs:
         run: |
           cat > ipa-delivery-cert.pem <<'CERT'
           -----BEGIN CERTIFICATE-----
-          MIIEITCCAomgAwIBAgIUPR7CN4aT5ZNogphF4F+jLpGJeqswDQYJKoZIhvcNAQEL
-          BQAwIDEeMBwGA1UEAwwVRXh1bHQtaU9TLURlY2VtYmVyLTI2MB4XDTI2MTIyNjA0
-          MTI0M1oXDTI3MTIyNjA0MTI0M1owIDEeMBwGA1UEAwwVRXh1bHQtaU9TLURlY2Vt
-          YmVyLTI2MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAlHINJd0bxEhQ
-          mZ+FGXbqGr/JQYRuaUxFA+NQfwFasWOi1wkNRknxd7xwgBFPvFdU25oqHCTXCFPp
-          TNnSlNg7beaqWBssFrPMYD97UkDnETRHTd6zgXXXwzNOdl8LOiKGIyWVDQWAcDca
-          q8mRW/jsHgiI1lkgIVCgk6aXWU8w5NRj8Ny1fw5tVZb3Yiz2VT/zcNo2Rj0jCEwW
-          L+usUhf6Jn30Z0p4Ip6Kz/G/G8NiZw92wqo42hUGX3i3FXi3RuR52JOD2vl+qNGk
-          5MZlg3c0dEjlCvAgoacaZUvx8vwQAp4hfCaXrzoTX8XjSm/BGuxmoM8qI6UdExo+
-          qKm+imCryIcWHnhoq5nSAPU0QqdRv3wtsUHfBaRzKRlNNFc7h9DdXGcFgvP1Ibcg
-          URLiByVo0SZZSSZpa73Kys+Ou7MGnoQfQnRc4nNsBux6ZpnxFBHD4xZocR9DO9kh
-          0OlK5FTHO/7fzwmBHGQXNEqykTw+1n2SRHk0Yi9UTondwi0lZIdTAgMBAAGjUzBR
-          MB0GA1UdDgQWBBSfk77CLn+a/bUQLxSLhA+xYk8K2zAfBgNVHSMEGDAWgBSfk77C
-          Ln+a/bUQLxSLhA+xYk8K2zAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUA
-          A4IBgQA0c9iZfxsYx6x7UxOQc4mGZ/6ZSRdtyZsoGb2dI59mf8nZh83dXa3GOup/
-          X9EvR0kJJcbSwXw/j5+f/kw1HyiKnw7es3rjlOEXWBz052F/2fysXz+M1sf40l3v
-          TtpcogQXKYVGdFegnhdOs1IJMbEPbYaQQfGqB39VNgLoAJF66z5+msJAMYRpGrJD
-          /NulXQv++UIeNc1G5/I7Qqs+rEo6UUZuVd8hZU5XjcmECnpQ36Dhlkg+P2weiFO3
-          /brKGW28JMVtEus5htAZFlJ7xeUlVD5+3UEIe4UHLK4Ir/VIu5JeEWz2nPFH7kKx
-          uq9RuOH1E9/+IpnksNbdDN/NRU57KARV6yc/w8pVz93kzD1WXmc77Zah1a7LlJZW
-          /+FeQLduycI4b/guh6i6hRYTOGuIDayIrzOCwl/pvPODKyPjUZIgTUys5ltRA50F
-          UFS9p3/xi3TAoO8W+es5w8ySGEvGrEC+juZLJlrH0uS/hcVSKdui6yolliGXUOWS
-          nVIrg7c=
+          MIIEITCCAomgAwIBAgIUKOM8Od7WLsJlI8wov5TsLodSs5swDQYJKoZIhvcNAQEL
+          BQAwIDEeMBwGA1UEAwwVRXh1bHQtaU9TLURlY2VtYmVyLTI3MB4XDTI2MTIyNzEz
+          NTQ1NVoXDTI3MTIyNzEzNTQ1NVowIDEeMBwGA1UEAwwVRXh1bHQtaU9TLURlY2Vt
+          YmVyLTI3MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAz8ebEJkiHD3k
+          ZrHccUOI7TAG3khLiQ6CRbxRK6skhX/qiOAeuf/VGQS+IXIu001OBit6uvgWVkQl
+          magO8kpKhfE1Nzh/Q3O7qCDdcU2mIbuGSqJdignl6XeKiT7KJ8FIUp0GSLzHgIWe
+          3JqwVdzy4ilI+U0FtT1bsrwpSaXNsydMIruDFfzAw9NYluJbtm0AwEt4/caiTyMx
+          PSutyMq46lShxOM8H/QDzuKT60iC+D+a0J5MLSA6GMHGgQ0qm/EphIzDPU0WXHI5
+          BPHOxxjAiCpf3cmankB4DocOGV+B2msRizgdIcMAc0k8VjrAhl45YQ06tJUuRMnB
+          ij+GW5DlTJJ7EoL3JxLn8kYvZFgHJO9cpyI0XKOAo6FexoZgfHBNLSF7VWbCN6Ds
+          QJHkoeWfWNTmFG6/BV+lF81yBuSRtILuQuRAmlu0Ue/ymjZHf9u1xZ2to8wY64hm
+          e2oXQf5WFu6BF0+4mw2eKrzp7agA3Dio/7A0yKVQ3+csavffWRvvAgMBAAGjUzBR
+          MB0GA1UdDgQWBBRuh5FpYajmKW+wHkpefog3mRzSlDAfBgNVHSMEGDAWgBRuh5Fp
+          YajmKW+wHkpefog3mRzSlDAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUA
+          A4IBgQAFbxyAaNgB/i8xfHwq9F15VMKwbkpAIiPivaY+hvHzlJCR/VKVB8Jraopm
+          VYz71QKBWodAbKKh8of4X62EyQNUuBO8AV9Z96T6B6+th6Un2cdThVCVp/wq36Py
+          BN4TV6VcpbUxpMRix3LV7cwubW3ZjfadW8EIrI39cjSpSkfxqCAImH9hNycZKfik
+          hXfX36pMxiV3BmHhMNyPcBjmDf6v3+PuXQ1CUaqznwOyYQpTqjNQ3HFCJJye7+NY
+          lqhboORC/9G5HiEHXNXc1Vv75q7VS4CKTPumcJ3y0M/y1KDs3AC2u+WBS7asq/RI
+          8S3hzdBsxhDnjWmZZ9gsp7I6p+FiwJSmg8Z7aEFKNAMuA7cH+d6qzx8ESVlDwgMx
+          zm9xXL/dkGOIZbq+Cc++ZN1Siibm/QGqCdWa2idqL2g4qZ9SQ7mARNYNPo8hg3O7
+          GPIadjqL998x/x5KEGn12rdhUtAFk0p2P4AYlA/cuaDnxMKFPMW7+8GL+VEQUALU
+          XEur0dk=
           -----END CERTIFICATE-----
           CERT
           "$(brew --prefix openssl@3)/bin/openssl" cms -encrypt -binary -aes-256-gcm \

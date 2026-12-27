@@ -1,0 +1,24 @@
+name: Watch unsigned IPA runner
+on:
+  workflow_run:
+    workflows: [build-unsigned-ipa]
+    types: [requested]
+    branches: [main]
+
+permissions:
+  actions: write
+  checks: read
+  contents: read
+
+jobs:
+  watch:
+    if: >-
+      ${{ !github.event.repository.private &&
+          github.event.workflow_run.head_repository.full_name == github.repository &&
+          (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch') }}
+    uses: ajellia81-cmd/runner-retry-policy/.github/workflows/retry.yml@6fdf1452ec1f40661111a933de710eb030dd0d2e
+    with:
+      run_id: ${{ format('{0}', github.event.workflow_run.id) }}
+      source_sha: ${{ github.event.workflow_run.head_sha }}
+      job_name: build
+      intel_compatible: true
