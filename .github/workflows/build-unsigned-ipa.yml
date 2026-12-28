@@ -79,6 +79,7 @@ jobs:
           python3 tests/test_korean_cinematics.py
           python3 tests/test_korean_names.py
           python3 tests/test_release_cleanup.py
+          python3 tests/test_barge_steering.py
 
       - name: Upload encoding audit report
         uses: actions/upload-artifact@v4

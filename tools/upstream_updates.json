@@ -1,6 +1,6 @@
 {
   "base": "717ef59d14a5c7e43418d0f669a4caa5c8ab27a3",
-  "source_head": "858e98842ef6f5aaf5aacb9b3c0005f41fc21fb7",
+  "source_head": "97743155416d90f493ec8481c204de3b607f22e2",
   "commits": [
     {
       "sha": "d11afced5ae80348e8987cf62c515e388d0788e1",
@@ -185,6 +185,14 @@
     {
       "sha": "858e98842ef6f5aaf5aacb9b3c0005f41fc21fb7",
       "title": "Preserve dead party members across save and load"
+    },
+    {
+      "sha": "99ad778af26585c1ed71beb6a2e792674d6b3522",
+      "title": "Steer from the barge centre for directional controls"
+    },
+    {
+      "sha": "97743155416d90f493ec8481c204de3b607f22e2",
+      "title": "Rebase the barge path after turning"
     }
   ],
   "excluded": [

@@ -4,7 +4,7 @@ from pathlib import Path
 root=Path("upstream")
 plan=json.loads(Path("tools/upstream_updates.json").read_text())
 allowed=("actors.cc","actorio.cc","actor_save_limits.h","effects.cc","effects.h","exult.cc","gamedat.cc","gamewin.cc","gamewin.h",
- "scene_layer.h","npcnear.cc","npcnear.h","conf/XMLEntity.cc","schedule.cc","shapeid.cc","files/msgfile.cc","gamemap.cc",
+ "scene_layer.h","npcnear.cc","npcnear.h","conf/XMLEntity.cc","schedule.cc","shapeid.cc","files/msgfile.cc","gamemap.cc","objs/barge.cc",
  "gumps/","imagewin/","shapes/","usecode/")
 blocked=("data/","audio/","mapedit/","tools/","docs/",".github/","imagewin/tests/","imagewin/Makefile.am")
 for entry in plan["commits"]:
@@ -18,6 +18,23 @@ for entry in plan["commits"]:
  print(sha[:12],entry["title"],", ".join(paths))
 for path in ("audio/Audio.cc","data/bg/defaultkeys.txt","data/si/defaultkeys.txt","cheat.cc"):
  subprocess.run(["git","diff","--exit-code","--",path],cwd=root,check=True)
+
+# The physical pad and iOS virtual stick share the SDL axis path, rather
+# than the upstream keyboard handlers. Keep their offsets relative to the
+# current origin, and leave absolute touch destinations alone.
+input_source = root / "exult.cc"
+source = input_source.read_text()
+for old, new in (
+    ("start_actor(joy_aim_x, joy_aim_y, speed)", "start_actor_step(joy_aim_x, joy_aim_y, speed)"),
+    ("(gwin->get_width() / 2) + aim_dx", "aim_dx"),
+    ("(gwin->get_height() / 2) + aim_dy", "aim_dy"),
+    ("relative to the center of the window (where the player is).",
+     "relative to the actor or barge movement origin."),
+):
+    if source.count(old) != 1:
+        raise RuntimeError("Missing unique SDL analogue steering hook: " + old)
+    source = source.replace(old, new)
+input_source.write_text(source)
 
 # Read optional save data only after both bytes have arrived. Read2(stream)
 # assumes a complete read, so it cannot safely probe a legacy save's EOF.
