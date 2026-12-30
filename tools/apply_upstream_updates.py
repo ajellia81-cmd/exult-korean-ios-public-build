@@ -1,10 +1,10 @@
-"""Apply selected upstream runtime updates without changing audio or input."""
+"""Apply selected upstream runtime updates without changing audio or default key bindings."""
 import json,subprocess
 from pathlib import Path
 root=Path("upstream")
 plan=json.loads(Path("tools/upstream_updates.json").read_text())
 allowed=("actors.cc","actorio.cc","actor_save_limits.h","effects.cc","effects.h","exult.cc","gamedat.cc","gamewin.cc","gamewin.h",
- "scene_layer.h","npcnear.cc","npcnear.h","conf/XMLEntity.cc","schedule.cc","shapeid.cc","files/msgfile.cc","gamemap.cc","objs/barge.cc",
+ "scene_layer.h","npcnear.cc","npcnear.h","conf/XMLEntity.cc","schedule.cc","shapeid.cc","files/msgfile.cc","gamemap.cc","objs/barge.cc","ios/GamePadView.m",
  "gumps/","imagewin/","shapes/","usecode/")
 blocked=("data/","audio/","mapedit/","tools/","docs/",".github/","imagewin/tests/","imagewin/Makefile.am")
 for entry in plan["commits"]:

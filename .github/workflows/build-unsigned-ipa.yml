@@ -80,6 +80,7 @@ jobs:
           python3 tests/test_korean_names.py
           python3 tests/test_release_cleanup.py
           python3 tests/test_barge_steering.py
+          python3 tests/test_ios_touch_cancel.py
 
       - name: Upload encoding audit report
         uses: actions/upload-artifact@v4
@@ -170,29 +171,29 @@ jobs:
         run: |
           cat > ipa-delivery-cert.pem <<'CERT'
           -----BEGIN CERTIFICATE-----
-          MIIEITCCAomgAwIBAgIUKOM8Od7WLsJlI8wov5TsLodSs5swDQYJKoZIhvcNAQEL
-          BQAwIDEeMBwGA1UEAwwVRXh1bHQtaU9TLURlY2VtYmVyLTI3MB4XDTI2MTIyNzEz
-          NTQ1NVoXDTI3MTIyNzEzNTQ1NVowIDEeMBwGA1UEAwwVRXh1bHQtaU9TLURlY2Vt
-          YmVyLTI3MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAz8ebEJkiHD3k
-          ZrHccUOI7TAG3khLiQ6CRbxRK6skhX/qiOAeuf/VGQS+IXIu001OBit6uvgWVkQl
-          magO8kpKhfE1Nzh/Q3O7qCDdcU2mIbuGSqJdignl6XeKiT7KJ8FIUp0GSLzHgIWe
-          3JqwVdzy4ilI+U0FtT1bsrwpSaXNsydMIruDFfzAw9NYluJbtm0AwEt4/caiTyMx
-          PSutyMq46lShxOM8H/QDzuKT60iC+D+a0J5MLSA6GMHGgQ0qm/EphIzDPU0WXHI5
-          BPHOxxjAiCpf3cmankB4DocOGV+B2msRizgdIcMAc0k8VjrAhl45YQ06tJUuRMnB
-          ij+GW5DlTJJ7EoL3JxLn8kYvZFgHJO9cpyI0XKOAo6FexoZgfHBNLSF7VWbCN6Ds
-          QJHkoeWfWNTmFG6/BV+lF81yBuSRtILuQuRAmlu0Ue/ymjZHf9u1xZ2to8wY64hm
-          e2oXQf5WFu6BF0+4mw2eKrzp7agA3Dio/7A0yKVQ3+csavffWRvvAgMBAAGjUzBR
-          MB0GA1UdDgQWBBRuh5FpYajmKW+wHkpefog3mRzSlDAfBgNVHSMEGDAWgBRuh5Fp
-          YajmKW+wHkpefog3mRzSlDAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUA
-          A4IBgQAFbxyAaNgB/i8xfHwq9F15VMKwbkpAIiPivaY+hvHzlJCR/VKVB8Jraopm
-          VYz71QKBWodAbKKh8of4X62EyQNUuBO8AV9Z96T6B6+th6Un2cdThVCVp/wq36Py
-          BN4TV6VcpbUxpMRix3LV7cwubW3ZjfadW8EIrI39cjSpSkfxqCAImH9hNycZKfik
-          hXfX36pMxiV3BmHhMNyPcBjmDf6v3+PuXQ1CUaqznwOyYQpTqjNQ3HFCJJye7+NY
-          lqhboORC/9G5HiEHXNXc1Vv75q7VS4CKTPumcJ3y0M/y1KDs3AC2u+WBS7asq/RI
-          8S3hzdBsxhDnjWmZZ9gsp7I6p+FiwJSmg8Z7aEFKNAMuA7cH+d6qzx8ESVlDwgMx
-          zm9xXL/dkGOIZbq+Cc++ZN1Siibm/QGqCdWa2idqL2g4qZ9SQ7mARNYNPo8hg3O7
-          GPIadjqL998x/x5KEGn12rdhUtAFk0p2P4AYlA/cuaDnxMKFPMW7+8GL+VEQUALU
-          XEur0dk=
+          MIIEIzCCAougAwIBAgIUGB629KH+VE5ZJoopsuvc9PKayKMwDQYJKoZIhvcNAQEL
+          BQAwITEfMB0GA1UEAwwWRXh1bHQtaU9TLVRvdWNoLUNhbmNlbDAeFw0yNjEyMzAw
+          MTAyMDJaFw0yNzEyMzAwMTAyMDJaMCExHzAdBgNVBAMMFkV4dWx0LWlPUy1Ub3Vj
+          aC1DYW5jZWwwggGiMA0GCSqGSIb3DQEBAQUAA4IBjwAwggGKAoIBgQCuyJbjWnOz
+          J72eTj2j54jWvYN9EjOA2+Moo1pP/Gi7CBQXWYZW8FwgXyrL9763SEHQM02MUcqf
+          cEnADnUW+sfvxetPzO5uQ1A7e8y58AkgNRunRnhddpQJbqdawyZFr4LFkI0Mhpun
+          jzRQMAztjX25Aec53hcH1VB8nu5hpQ5MqPRz0T8m/rcOHju0GyG49o5KmctfnlP4
+          0t6B/fOJmesEWY/s5opo+58c3ZZTmoStO1Jj/j3oK0F3lZ1X/0449b9xxb5zJu3G
+          vAPj4W8BT40FSd8+f++JHBzYpuR0jLcStMDa6PUrhPMHFL2UIhuxleEx9VmahtT+
+          5Gc+GIBAic1HJ7j/TAuQVk8zjnwXojX07kHh9+rRlkwIuGNT8cfNCJ65KJxjI20e
+          Xx7ie2IQO9tSrzGLTq3o4MbHIZNJhhYUusNqbZ86VfNKUeEJ/ZYIYse+zFGSpZHY
+          aCISa97ZxchxR0zy+oP9kxyQcNjM8ZSCycVVgiskk30e1PL+IzXWlCcCAwEAAaNT
+          MFEwHQYDVR0OBBYEFIBajT4OdzpPvJwkSHOarXBvF4L4MB8GA1UdIwQYMBaAFIBa
+          jT4OdzpPvJwkSHOarXBvF4L4MA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQEL
+          BQADggGBAEA5hNR9M565rhcoPEv/TGS479g8rg3WFECulk+HCcWccv8lMIEqch79
+          K//LfZF2htj+6o9n/dvTwv8/YKtAnO8c/6s0soPTEDmtDU6cuYy2kHNzte4zJxXo
+          xbqonGzaPXP+7YQtAGUOZfgh/AD0hN9Cn+9D5Oy0AJnf75Xrdcn8rzqnewrA0JNo
+          YWWPnIlSfWjxWgCJ15XRWxy9GXv5oTdBfAj4oRrQxIDyTwCuk5ASKD7lzsddkZbQ
+          bqi31anf+RPc0BREo26dIaXM6AcadT7IxH6NnT/1ETpkaKkI2NemJBmmIfKd6XK1
+          1dtcf0kd0LTThl/hV/vgPrq4cyfF0cEkElMS4ZJbqiqaQyXZaV9Ik2pB7RvfCM7D
+          vDepfo/WvN/A6aaXi65cqZH4XTaJzYViK+0GrVqpoiLmGhysW9Hnz0vWOmzyZb48
+          8gmIGcUVDYsTcrxfXwgJ3xTRveJl5id+raXcWdZZcPRgNv0x7rr6xw3OjMCII+We
+          a0zWk5z3ag==
           -----END CERTIFICATE-----
           CERT
           "$(brew --prefix openssl@3)/bin/openssl" cms -encrypt -binary -aes-256-gcm \
