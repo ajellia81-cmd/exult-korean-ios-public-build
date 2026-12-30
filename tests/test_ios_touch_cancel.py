@@ -35,10 +35,10 @@ if sys.platform != "darwin":
 
 fixture = r"""
 #import <Foundation/Foundation.h>
+#import <CoreGraphics/CoreGraphics.h>
+#include <assert.h>
 typedef NSObject UITouch;
 typedef NSObject UIEvent;
-typedef struct { double x, y; } CGPoint;
-static CGPoint CGPointMake(double x, double y) { return (CGPoint){x, y}; }
 
 enum { SDL_GAMEPAD_AXIS_LEFTX, SDL_GAMEPAD_AXIS_LEFTY };
 static int virtual_pad[2] = {33, 44};
@@ -69,7 +69,7 @@ STICK_METHODS
 @end
 
 @interface GamePadButton : NSObject
-@property BOOL pressed;
+@property (nonatomic) BOOL pressed;
 @property (strong) ButtonDelegate *delegate;
 - (void)touchesCancelled:(NSSet *)touches withEvent:(UIEvent *)event;
 @end
@@ -111,7 +111,7 @@ with tempfile.TemporaryDirectory() as tmp:
     exe = Path(tmp) / "cancel"
     program.write_text(fixture)
     subprocess.run(
-        ["xcrun", "--sdk", "macosx", "clang", "-fobjc-arc", "-framework", "Foundation",
+        ["xcrun", "--sdk", "macosx", "clang", "-fobjc-arc", "-framework", "Foundation", "-framework", "CoreGraphics",
          str(program), "-o", str(exe)], check=True,
     )
     subprocess.run([str(exe)], check=True)
