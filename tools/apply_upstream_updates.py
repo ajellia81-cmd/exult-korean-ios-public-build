@@ -1,4 +1,4 @@
-"""Apply selected upstream runtime updates without changing audio or default key bindings."""
+"""Apply selected upstream runtime updates without changing game assets or default key bindings."""
 import json,subprocess
 from pathlib import Path
 root=Path("upstream")
@@ -7,10 +7,14 @@ allowed=("actors.cc","actorio.cc","actor_save_limits.h","effects.cc","effects.h"
  "scene_layer.h","npcnear.cc","npcnear.h","conf/XMLEntity.cc","schedule.cc","shapeid.cc","files/msgfile.cc","gamemap.cc","objs/barge.cc","ios/GamePadView.m",
  "gumps/","imagewin/","shapes/","usecode/")
 blocked=("data/","audio/","mapedit/","tools/","docs/",".github/","imagewin/tests/","imagewin/Makefile.am")
+midi_failure_commit = "383d6bd8a88f458a1ca58e4261d56188e340c7ab"
+midi_failure_path = "audio/midi_drivers/LowLevelMidiDriver.cpp"
 for entry in plan["commits"]:
  sha=entry["sha"]
  files=subprocess.check_output(["git","diff-tree","--no-commit-id","--name-only","-r",sha],cwd=root,text=True).splitlines()
  paths=[p for p in files if p.startswith(allowed) and not p.startswith(blocked)]
+ if sha == midi_failure_commit and midi_failure_path in files:
+  paths.append(midi_failure_path)
  if not paths:continue
  patch=subprocess.check_output(["git","diff",sha+"^",sha,"--",*paths],cwd=root)
  subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)

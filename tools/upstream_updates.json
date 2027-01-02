@@ -1,6 +1,6 @@
 {
   "base": "717ef59d14a5c7e43418d0f669a4caa5c8ab27a3",
-  "source_head": "052bd15314a2d1d3c868ee32fb647332cc638511",
+  "source_head": "c6a999dc9443f3e30dd50d78b72e79e1c5284438",
   "commits": [
     {
       "sha": "d11afced5ae80348e8987cf62c515e388d0788e1",
@@ -197,6 +197,14 @@
     {
       "sha": "052bd15314a2d1d3c868ee32fb647332cc638511",
       "title": "Release the iOS virtual stick and buttons when touch is cancelled"
+    },
+    {
+      "sha": "383d6bd8a88f458a1ca58e4261d56188e340c7ab",
+      "title": "Join failed MIDI initialization threads so driver fallback can run"
+    },
+    {
+      "sha": "c6a999dc9443f3e30dd50d78b72e79e1c5284438",
+      "title": "Avoid immediate sleep schedule loops when a bed is unavailable"
     }
   ],
   "excluded": [
